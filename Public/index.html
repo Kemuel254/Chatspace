@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=chat" />
+<title>ChatSpace</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0f1523;
+    --navy2:   #1a2236;
+    --navy3:   #242e45;
+    --accent:  #4f8ef7;
+    --accent2: #3a7be0;
+    --text:    #e8eaf0;
+    --text2:   #9aa3b8;
+    --text3:   #5c6680;
+    --online:  #34d399;
+    --danger:  #f87171;
+    --font:    'Segoe UI', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--navy);
+    color: var(--text);
+  }
+
+  body { min-height: 100vh; }
+
+  /* ===========================================
+     SPLIT-SCREEN SHELL
+     =========================================== */
+  .auth-shell {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 920px) {
+    .auth-shell { grid-template-columns: 1fr; }
+    .auth-panel { order: 1; }
+    .scene-panel { order: 2; height: 280px; }
+  }
+
+  .auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ── CARD (unchanged from original) ── */
+  .auth-card {
+    background: var(--navy2);
+    border: 1px solid var(--navy3);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    animation: fadeUp .3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-logo {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .auth-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 28px;
+  }
+
+  /* Tabs (Login / Sign up) */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: var(--navy3);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .tab-btn.active {
+    background: var(--navy2);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,.3);
+  }
+
+  /* Form panels */
+  .form-panel { display: none; }
+  .form-panel.active { display: block; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  input {
+    width: 100%;
+    background: var(--navy3);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--text3); }
+
+  /* Password wrapper with show/hide toggle */
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 40px; }
+  .pass-toggle {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); padding: 0; line-height: 1;
+    transition: color .15s;
+  }
+  .pass-toggle:hover { color: var(--text2); }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%; margin-top: 22px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 12px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background .15s, transform .1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-submit:hover  { background: var(--accent2); }
+  .btn-submit:active { transform: scale(.98); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    display: none;
+  }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-label { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Messages */
+  .msg {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+  }
+  .msg.show { display: block; }
+  .msg.error   { background: rgba(248,113,113,.12); color: var(--danger);  border: 1px solid rgba(248,113,113,.25); }
+  .msg.success { background: rgba(52,211,153,.12);  color: var(--online);  border: 1px solid rgba(52,211,153,.25); }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 20px 0; color: var(--text3); font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--navy3);
+  }
+
+  /* Password strength bar */
+  .strength-wrap { margin-top: 6px; display: none; }
+  .strength-wrap.show { display: block; }
+  .strength-bar {
+    height: 3px; border-radius: 2px;
+    background: var(--navy3); overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%; border-radius: 2px;
+    transition: width .3s, background .3s;
+    width: 0;
+  }
+  .strength-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* ===========================================
+     3D SCENE PANEL
+     =========================================== */
+  .scene-panel {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(120% 100% at 70% 20%, var(--navy2) 0%, var(--navy) 60%);
+    border-left: 1px solid var(--navy3);
+  }
+
+  #scene-canvas {
+    position: absolute; inset: 0;
+    display: block;
+  }
+
+  /* subtle dot-grid texture over the scene */
+  .grid-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .scene-overlay {
+    position: absolute;
+    left: 48px; bottom: 56px;
+    max-width: 420px;
+    pointer-events: none;
+  }
+  .scene-overlay .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    opacity: .9;
+  }
+  .scene-overlay h2 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+    color: var(--text);
+  }
+  .scene-overlay .learn-more {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--navy3);
+    padding-bottom: 4px;
+    pointer-events: auto;
+  }
+  .scene-overlay .learn-more:hover { border-color: var(--accent); }
+
+  .scene-overlay .eyebrow,
+  .scene-overlay h2,
+  .scene-overlay .learn-more {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .scene-overlay.is-visible .eyebrow,
+  .scene-overlay.is-visible h2,
+  .scene-overlay.is-visible .learn-more {
+    opacity: 1; transform: none;
+  }
+
+  /* carousel dots, bottom-right of the scene */
+  .scene-dots {
+    position: absolute;
+    right: 48px; bottom: 56px;
+    display: flex; gap: 8px;
+  }
+  .scene-dots button {
+    width: 22px; height: 2px;
+    border: none; background: var(--navy3);
+    cursor: pointer; padding: 0;
+    transition: background .2s ease, width .2s ease;
+  }
+  .scene-dots button.active {
+    background: var(--accent);
+    width: 32px;
+  }
+
+  @media (max-width: 920px) {
+    .scene-overlay { left: 24px; bottom: 24px; max-width: 75%; }
+    .scene-overlay h2 { font-size: 18px; }
+    .scene-dots { right: 24px; bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-overlay .eyebrow,
+    .scene-overlay h2,
+    .scene-overlay .learn-more { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-shell">
+
+  <!-- ============ LEFT: AUTH CARD (unchanged) ============ -->
+  <section class="auth-panel">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <span class="material-symbols-outlined">
+chat
+</span>
+        ChatSpace
+      </div>
+      <div class="auth-sub" id="auth-sub">Sign in to continue</div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login"  onclick="switchTab('login')">Sign in</button>
+        <button class="tab-btn"        id="tab-signup" onclick="switchTab('signup')">Create account</button>
+      </div>
+
+      <!-- ── LOGIN FORM ── -->
+      <div class="form-panel active" id="panel-login">
+        <label for="li-email">Email address</label>
+        <input type="email" id="li-email" autocomplete="email">
+
+        <label for="li-pass">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="li-pass" autocomplete="current-password">
+          <button class="pass-toggle" type="button" onclick="togglePass('li-pass', this)" aria-label="Show password">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="msg" id="li-msg"></div>
+
+        <button class="btn-submit" id="li-btn" onclick="doLogin()">
+          <span class="btn-label">Sign in</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+
+      <!-- ── SIGNUP FORM ── -->
+      <div class="form-panel" id="panel-signup">
+        <label for="su-name">Display name</label>
+        <input type="text" id="su-name" autocomplete="off">
+
+        <label for="su-email">Email address</label>
+        <input type="email" id="su-email" autocomplete="email">
+
+        <label for="su-pass">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="su-pass"
+            autocomplete="new-password" oninput="checkStrength(this.value)">
+          <button class="pass-toggle" type="button" onclick="togglePass('su-pass', this)" aria-label="Show password">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <!-- Password strength indicator -->
+        <div class="strength-wrap" id="strength-wrap">
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+        </div>
+
+        <div class="msg" id="su-msg"></div>
+
+        <button class="btn-submit" id="su-btn" onclick="doSignup()">
+          <span class="btn-label">Create account</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: 3D SCENE ============ -->
+  <section class="scene-panel">
+    <canvas id="scene-canvas"></canvas>
+    <div class="grid-dots"></div>
+
+    <div class="scene-overlay" id="scene-overlay">
+      <p class="eyebrow" id="overlay-eyebrow">Messaging</p>
+      <h2 id="overlay-heading">Real-time conversations with anyone, anywhere.</h2>
+      
+    </div>
+
+    <div class="scene-dots" id="scene-dots">
+      <button class="active" data-i="0" aria-label="Slide 1"></button>
+      <button data-i="1" aria-label="Slide 2"></button>
+      <button data-i="2" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+</div>
+
+<script src="app.js"></script>
+
+<!-- ============ SCENE OVERLAY COPY CAROUSEL ============ -->
+<script>
+  const slides = [
+    { eyebrow: 'Messaging',   heading: 'Real-time conversations with anyone, anywhere.' },
+    { eyebrow: 'Communities', heading: 'Create spaces for your friends, teams, and communities.' },
+    { eyebrow: 'Privacy',     heading: 'Your conversations, encrypted and always yours.' },
+  ];
+  const overlay   = document.getElementById('scene-overlay');
+  const eyebrowEl = document.getElementById('overlay-eyebrow');
+  const headingEl = document.getElementById('overlay-heading');
+  const dots      = [...document.querySelectorAll('#scene-dots button')];
+  let slideIndex  = 0;
+
+  function showSlide(i) {
+    overlay.classList.remove('is-visible');
+    setTimeout(() => {
+      eyebrowEl.textContent = slides[i].eyebrow;
+      headingEl.textContent = slides[i].heading;
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+      overlay.classList.add('is-visible');
+    }, 250);
+  }
+  dots.forEach(d => d.addEventListener('click', () => {
+    slideIndex = +d.dataset.i;
+    showSlide(slideIndex);
+  }));
+  requestAnimationFrame(() => overlay.classList.add('is-visible'));
+  setInterval(() => {
+    slideIndex = (slideIndex + 1) % slides.length;
+    showSlide(slideIndex);
+  }, 6000);
+</script>
+
+<!-- ============ 3D SCENE (Three.js) ============ -->
+<script type="module">
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+  const panel  = document.querySelector('.scene-panel');
+  const canvas = document.getElementById('scene-canvas');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0f1523, 0.045);
+
+  const camera = new THREE.PerspectiveCamera(40, panel.clientWidth / panel.clientHeight, 0.1, 100);
+  camera.position.set(0, 0.6, 7);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(panel.clientWidth, panel.clientHeight);
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x33425f, 1.2));
+  const key = new THREE.DirectionalLight(0x9cc0ff, 1.6);
+  key.position.set(4, 5, 6);
+  scene.add(key);
+  const rim = new THREE.PointLight(0x4f8ef7, 3, 20);
+  rim.position.set(-5, -2, 3);
+  scene.add(rim);
+
+  // Faceted "blob" — icosahedron with displaced vertices,
+  // rendered as a solid fill + a glowing wireframe overlay
+  const geo = new THREE.IcosahedronGeometry(2.3, 5);
+  const posAttr = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < posAttr.count; i++) {
+    v.fromBufferAttribute(posAttr, i);
+    const n = v.clone().normalize();
+    const noise = Math.sin(v.x * 1.6 + v.y * 1.1) *
+                   Math.cos(v.y * 1.3 - v.z * 1.4) *
+                   Math.sin(v.z * 1.7 + v.x * 0.6);
+    v.addScaledVector(n, noise * 0.35);
+    posAttr.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+
+  const group = new THREE.Group();
+
+  const solid = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ color: 0x141b2e, roughness: 0.6, metalness: 0.25, flatShading: true })
+  );
+  group.add(solid);
+
+  const wire = new THREE.LineSegments(
+    new THREE.WireframeGeometry(geo),
+    new THREE.LineBasicMaterial({ color: 0x4f8ef7, transparent: true, opacity: 0.35 })
+  );
+  group.add(wire);
+
+  group.position.set(1.4, 0, 0);
+  scene.add(group);
+
+  // Subtle parallax on pointer move
+  let targetX = 0, targetY = 0;
+  window.addEventListener('pointermove', (e) => {
+    const r = panel.getBoundingClientRect();
+    targetX = ((e.clientX - r.left) / r.width - 0.5);
+    targetY = ((e.clientY - r.top) / r.height - 0.5);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!reduceMotion) {
+      group.rotation.y += 0.0015 + targetX * 0.001;
+      group.rotation.x += (targetY * 0.25 - group.rotation.x) * 0.03;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  new ResizeObserver(() => {
+    const w = panel.clientWidth, h = panel.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }).observe(panel);
+</script>
+
+</body>
+</html>
